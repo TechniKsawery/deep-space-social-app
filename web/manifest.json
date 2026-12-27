@@ -1,11 +1,11 @@
 {
-    "name": "nav_bars",
-    "short_name": "nav_bars",
+    "name": "Deep Space",
+    "short_name": "Deep Space",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#020617",
+    "theme_color": "#020617",
+    "description": "Aplikacja społecznościowa we Flutterze z Supabase",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

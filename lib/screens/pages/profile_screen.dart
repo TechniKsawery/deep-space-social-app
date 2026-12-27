@@ -1,7 +1,7 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nav_bars/l10n/app_localizations.dart';
+import 'package:nav_bars/services/error_message.dart';
 import 'package:nav_bars/services/supabase_service.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -25,11 +25,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     setState(() => _isUploading = true);
     try {
-      final file = File(image.path);
-      final url = await _supabase.uploadImage(file, bucket: 'posts');
-      if (url != null) {
-        await _supabase.updateProfile(avatarUrl: url);
-        setState(() {});
+      final url = await _supabase.uploadImage(image);
+      await _supabase.updateProfile(avatarUrl: url);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(errorMessage(e, AppLocalizations.of(context)!))),
+        );
       }
     } finally {
       if (mounted) setState(() => _isUploading = false);
@@ -50,7 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           controller: controller,
           decoration: InputDecoration(
             labelText: l10n.user,
-            hintText: 'Twój nick',
+            hintText: l10n.nicknameHint,
           ),
         ),
         actions: [
@@ -61,10 +63,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           FilledButton(
             onPressed: () async {
               await _supabase.updateProfile(displayName: controller.text.trim());
-              if (mounted) {
-                Navigator.pop(context);
-                setState(() {});
-              }
+              if (context.mounted) Navigator.pop(context);
+              if (mounted) setState(() {});
             },
             child: const Text('OK'),
           ),
@@ -77,7 +77,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final user = _supabase.currentUser;
     final avatarUrl = user?.userMetadata?['avatar_url'] as String?;
-    final displayName = user?.userMetadata?['display_name'] as String?;
+    final savedName = user?.userMetadata?['display_name'] as String?;
+    final displayName = (savedName?.isEmpty ?? true) ? null : savedName;
 
     return ListView(
       padding: const EdgeInsets.all(24),

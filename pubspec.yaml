@@ -1,5 +1,5 @@
 name: nav_bars
-description: "A new Flutter project."
+description: "Deep Space: aplikacja społecznościowa we Flutterze z Supabase"
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -10,6 +10,7 @@ dependencies:
   animated_bottom_navigation_bar: ^1.4.0
   supabase_flutter: ^2.0.0
   intl: ^0.20.2
+  shared_preferences: ^2.5.5
   image_picker: ^1.0.0
   flutter:
     sdk: flutter

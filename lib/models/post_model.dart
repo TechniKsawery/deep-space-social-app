@@ -35,10 +35,8 @@ class PostModel {
       authorEmail: json['author_email'] ?? '',
       imageUrl: json['image_url'],
       createdAt: json['created_at'] != null 
-          ? DateTime.parse(json['created_at']) 
+          ? DateTime.parse(json['created_at']).toLocal()
           : DateTime.now(),
     );
   }
 }
-
-

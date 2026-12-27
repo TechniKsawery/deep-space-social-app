@@ -1,12 +1,13 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:nav_bars/classses/post_class.dart';
+import 'package:nav_bars/classes/post_class.dart';
 import 'package:nav_bars/l10n/app_localizations.dart';
+import 'package:nav_bars/models/post_icons.dart';
 
 // Dodajemy informację o obrazku do klasy Post (tymczasowo)
 class PostWithImage extends Post {
-  final File? imageFile;
+  final XFile? imageFile;
   PostWithImage({
     required super.title,
     required super.subtitle,
@@ -15,15 +16,6 @@ class PostWithImage extends Post {
     this.imageFile,
   });
 }
-
-const _presetIcons = [
-  Icons.note_outlined,
-  Icons.star_border,
-  Icons.notifications_outlined,
-  Icons.favorite_border,
-  Icons.warning_amber_outlined,
-  Icons.lightbulb_outline,
-];
 
 const _presetColors = [
   Colors.blueAccent,
@@ -47,7 +39,8 @@ class _AddPostDialogState extends State<AddPostDialog> {
   final _subtitleCtrl = TextEditingController();
   int _selectedIcon = 0;
   int _selectedColor = 0;
-  File? _selectedImage;
+  XFile? _selectedImage;
+  Uint8List? _preview;
   final ImagePicker _picker = ImagePicker();
 
   @override
@@ -62,9 +55,13 @@ class _AddPostDialogState extends State<AddPostDialog> {
       source: ImageSource.gallery,
       imageQuality: 70,
     );
-    if (image != null) {
-      setState(() => _selectedImage = File(image.path));
-    }
+    if (image == null) return;
+    final bytes = await image.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _selectedImage = image;
+      _preview = bytes;
+    });
   }
 
   @override
@@ -105,14 +102,14 @@ class _AddPostDialogState extends State<AddPostDialog> {
                 height: 150,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceVariant,
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Theme.of(context).colorScheme.outline),
                 ),
-                child: _selectedImage != null
+                child: _preview != null
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: Image.file(_selectedImage!, fit: BoxFit.cover),
+                        child: Image.memory(_preview!, fit: BoxFit.cover),
                       )
                     : Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -130,7 +127,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
             Row(
               spacing: 4,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: List.generate(_presetIcons.length, (i) {
+              children: List.generate(postIcons.length, (i) {
                 final selected = _selectedIcon == i;
                 return GestureDetector(
                   onTap: () => setState(() => _selectedIcon = i),
@@ -149,7 +146,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
-                      _presetIcons[i],
+                      postIcons[i],
                       color: selected ? _presetColors[_selectedColor] : null,
                     ),
                   ),
@@ -200,7 +197,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
             final newPost = PostWithImage(
               title: title,
               subtitle: subtitle.isEmpty ? '' : subtitle,
-              icon: _presetIcons[_selectedIcon],
+              icon: postIcons[_selectedIcon],
               iconColor: _presetColors[_selectedColor],
               imageFile: _selectedImage,
             );

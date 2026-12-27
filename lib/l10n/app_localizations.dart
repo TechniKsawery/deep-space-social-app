@@ -76,17 +76,14 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -116,7 +113,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeScreen.
   ///
   /// In en, this message translates to:
-  /// **'HomeScreen'**
+  /// **'Home'**
   String get homeScreen;
 
   /// No description provided for @editProfile.
@@ -334,6 +331,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'User'**
   String get user;
+
+  /// No description provided for @nicknameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your nickname'**
+  String get nicknameHint;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// No description provided for @accountSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Account settings'**
+  String get accountSettings;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get passwordChanged;
+
+  /// No description provided for @invalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password'**
+  String get invalidCredentials;
+
+  /// No description provided for @confirmEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created! Confirm your email address, then log in.'**
+  String get confirmEmail;
+
+  /// No description provided for @demoLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the demo account'**
+  String get demoLogin;
+
+  /// No description provided for @demoInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo version: sample data, stored only in your browser.'**
+  String get demoInfo;
+
+  /// No description provided for @demoReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset data'**
+  String get demoReset;
+
+  /// No description provided for @demoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Code on GitHub'**
+  String get demoSource;
+
+  /// No description provided for @demoHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get demoHide;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

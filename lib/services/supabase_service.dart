@@ -1,10 +1,17 @@
-import 'dart:io';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:nav_bars/config.dart';
+import 'package:nav_bars/demo/demo_service.dart';
 import 'package:nav_bars/models/post_model.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseService {
-  final _supabase = Supabase.instance.client;
+  factory SupabaseService() =>
+      AppConfig.isDemo ? DemoService.instance : SupabaseService._();
+
+  SupabaseService._();
+
+  late final _supabase = Supabase.instance.client;
 
   // --- AUTH ---
   Future<AuthResponse> signIn(String email, String password) {
@@ -66,18 +73,22 @@ class SupabaseService {
   }
 
   // --- STORAGE ---
-  Future<String?> uploadImage(File file, {String bucket = 'posts'}) async {
-    try {
-      final fileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
-      await _supabase.storage.from(bucket).upload(
-            fileName,
-            file,
-            fileOptions: const FileOptions(cacheControl: '3600', upsert: false),
-          );
-      return _supabase.storage.from(bucket).getPublicUrl(fileName);
-    } catch (e) {
-      return null;
-    }
+  /// Wysyła bajty zamiast pliku z dysku, dzięki czemu działa też w przeglądarce.
+  Future<String> uploadImage(XFile image, {String bucket = 'posts'}) async {
+    final fileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
+    await _supabase.storage.from(bucket).uploadBinary(
+          fileName,
+          await image.readAsBytes(),
+          fileOptions: FileOptions(
+            cacheControl: '3600',
+            contentType: image.mimeType ?? 'image/jpeg',
+          ),
+        );
+    return _supabase.storage.from(bucket).getPublicUrl(fileName);
+  }
+
+  Future<void> updatePassword(String password) async {
+    await _supabase.auth.updateUser(UserAttributes(password: password));
   }
 
   Future<void> updateProfile({String? avatarUrl, String? displayName}) async {

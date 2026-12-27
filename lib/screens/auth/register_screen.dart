@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:nav_bars/l10n/app_localizations.dart';
 import 'package:nav_bars/main.dart';
+import 'package:nav_bars/services/error_message.dart';
 import 'package:nav_bars/services/supabase_service.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -20,6 +21,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _isLoading = false;
   bool _obscurePassword = true;
 
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
   Future<void> _register() async {
     final l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) return;
@@ -31,24 +40,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
     setState(() => _isLoading = true);
     try {
-      await _supabaseService.signUp(
+      final response = await _supabaseService.signUp(
         _emailController.text.trim(),
         _passwordController.text.trim(),
       );
-      
-      // AUTO LOGIN po rejestracji
-      await _supabaseService.signIn(
-        _emailController.text.trim(),
-        _passwordController.text.trim(),
-      );
+      if (!mounted) return;
 
-      if (mounted) {
+      // Bez sesji: Supabase czeka na potwierdzenie adresu email.
+      if (response.session == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.confirmEmail)),
+        );
+        Navigator.pop(context);
+      } else {
         Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${l10n.error}: ${e.toString()}')),
+          SnackBar(content: Text(errorMessage(e, l10n))),
         );
       }
     } finally {
@@ -237,18 +247,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Widget _buildLangButton(String label, Locale locale) {
     final isSelected = Localizations.localeOf(context) == locale;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
     return GestureDetector(
       onTap: () => MainApp.setLocale(context, locale),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white24 : Colors.transparent,
+          color: isSelected ? onSurface.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : Colors.white60,
+            color: onSurface.withValues(alpha: isSelected ? 1 : 0.6),
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
         ),

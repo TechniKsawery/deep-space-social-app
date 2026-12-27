@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:nav_bars/classses/post_class.dart';
+import 'package:nav_bars/classes/post_class.dart';
 import 'package:nav_bars/l10n/app_localizations.dart';
 import 'package:nav_bars/models/post_model.dart';
+import 'package:nav_bars/services/error_message.dart';
 import 'package:nav_bars/services/supabase_service.dart';
 import 'package:nav_bars/widgets/add_post_dialog.dart';
 import 'package:nav_bars/widgets/custom_card_widget.dart';
@@ -50,12 +50,12 @@ class _MainScreenState extends State<MainScreen> {
     final user = _supabaseService.currentUser;
     if (user == null) return;
 
-    String? imageUrl;
-    if (post is PostWithImage && post.imageFile != null) {
-      imageUrl = await _supabaseService.uploadImage(post.imageFile!);
-    }
-
     try {
+      String? imageUrl;
+      if (post is PostWithImage && post.imageFile != null) {
+        imageUrl = await _supabaseService.uploadImage(post.imageFile!);
+      }
+
       await _supabaseService.addPost(
         title: post.title,
         subtitle: post.subtitle,
@@ -68,11 +68,18 @@ class _MainScreenState extends State<MainScreen> {
       );
       _refreshPosts(); // <--- WYMUSZENIE ODŚWIEŻENIA
     } catch (e) {
-      debugPrint('Error adding post: $e');
+      _showError(e);
     }
   }
 
-  Future<void> _deletePost(String id, String? imageUrl) async {
+  void _showError(Object error) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(errorMessage(error, AppLocalizations.of(context)!))),
+    );
+  }
+
+  Future<bool> _confirmDelete() async {
     final l10n = AppLocalizations.of(context)!;
     final bool? confirm = await showDialog<bool>(
       context: context,
@@ -96,10 +103,16 @@ class _MainScreenState extends State<MainScreen> {
       ),
     );
 
-    if (confirm == true) {
-      await _supabaseService.deletePost(id, imageUrl);
-      _refreshPosts(); // <--- WYMUSZENIE ODŚWIEŻENIA
+    return confirm ?? false;
+  }
+
+  Future<void> _deletePost(PostModel post) async {
+    try {
+      await _supabaseService.deletePost(post.id, post.imageUrl);
+    } catch (e) {
+      _showError(e);
     }
+    if (mounted) _refreshPosts(); // <--- WYMUSZENIE ODŚWIEŻENIA
   }
 
   void _showAddPostDialog() {
@@ -187,11 +200,16 @@ class _MainScreenState extends State<MainScreen> {
                     return Dismissible(
                       key: ValueKey(post.id),
                       direction: isOwner ? DismissDirection.endToStart : DismissDirection.none,
-                      onDismissed: (direction) => _deletePost(post.id, post.imageUrl),
+                      confirmDismiss: (direction) => _confirmDelete(),
+                      onDismissed: (direction) => _deletePost(post),
                       background: isOwner ? _buildDeleteBackground() : null,
                       child: CustomCardWidget(
                         post: post,
-                        onDeletePressed: isOwner ? () => _deletePost(post.id, post.imageUrl) : null,
+                        onDeletePressed: isOwner
+                            ? () async {
+                                if (await _confirmDelete()) await _deletePost(post);
+                              }
+                            : null,
                       ),
                     );
                   },
@@ -202,12 +220,16 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showAddPostDialog,
-        shape: const CircleBorder(),
-        backgroundColor: theme.colorScheme.primary,
-        foregroundColor: Colors.white,
-        child: const Icon(Icons.add),
+      // Odsunięty od dołu, bo inaczej chowa się pod paskiem nawigacji.
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        child: FloatingActionButton(
+          onPressed: _showAddPostDialog,
+          shape: const CircleBorder(),
+          backgroundColor: theme.colorScheme.primary,
+          foregroundColor: Colors.white,
+          child: const Icon(Icons.add),
+        ),
       ),
     );
   }

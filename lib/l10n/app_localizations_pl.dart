@@ -127,4 +127,40 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get user => 'Użytkownik';
+
+  @override
+  String get nicknameHint => 'Twój nick';
+
+  @override
+  String get comingSoon => 'Wkrótce';
+
+  @override
+  String get accountSettings => 'Ustawienia konta';
+
+  @override
+  String get newPassword => 'Nowe hasło';
+
+  @override
+  String get passwordChanged => 'Hasło zmienione';
+
+  @override
+  String get invalidCredentials => 'Nieprawidłowy email lub hasło';
+
+  @override
+  String get confirmEmail => 'Konto utworzone! Potwierdź adres email, a potem się zaloguj.';
+
+  @override
+  String get demoLogin => 'Wejdź na konto demo';
+
+  @override
+  String get demoInfo => 'Wersja demo: dane przykładowe, zapisywane tylko w Twojej przeglądarce.';
+
+  @override
+  String get demoReset => 'Przywróć dane';
+
+  @override
+  String get demoSource => 'Kod na GitHubie';
+
+  @override
+  String get demoHide => 'Ukryj';
 }
