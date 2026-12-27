@@ -71,6 +71,17 @@ void main() {
       await settle(tester);
     }
 
+    void expectNoOverlap() {
+      final logo = tester.getRect(find.byIcon(Icons.rocket_launch_rounded));
+      final toggle = tester.getRect(find.widgetWithIcon(IconButton, Icons.light_mode));
+      expect(toggle.bottom, lessThan(logo.top));
+    }
+
+    // Niski ekran telefonu, na którym logo wchodziło pod przełączniki.
+    tester.view.physicalSize = const Size(390, 760);
+    await settle(tester);
+    expectNoOverlap();
+
     await check();
     Navigator.pushNamed(tester.element(find.byType(Scaffold).first), AppRoutes.register);
     await settle(tester);
