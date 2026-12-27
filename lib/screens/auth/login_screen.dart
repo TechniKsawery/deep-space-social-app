@@ -82,46 +82,6 @@ class _LoginScreenState extends State<LoginScreen> {
             child: _buildCircle(200, theme.colorScheme.secondary.withValues(alpha: isDark ? 0.2 : 0.1)),
           ),
           
-          // Language & Theme Selectors
-          Positioned(
-            top: 50,
-            right: 20,
-            child: Row(
-              children: [
-                // Theme Toggle
-                IconButton(
-                  onPressed: () {
-                    MainApp.setThemeMode(
-                      context,
-                      isDark ? ThemeMode.light : ThemeMode.dark,
-                    );
-                  },
-                  icon: Icon(
-                    isDark ? Icons.light_mode : Icons.dark_mode,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                  ),
-                  style: IconButton.styleFrom(
-                    backgroundColor: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                // Language Selector
-                Container(
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    children: [
-                      _buildLangButton('PL', const Locale('pl')),
-                      _buildLangButton('EN', const Locale('en')),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          
           // Form Content
           SafeArea(
             child: Center(
@@ -216,6 +176,45 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
               ),
+            ),
+          ),
+          // Na końcu Stacka, bo inaczej przewijany formularz przechwytuje dotknięcia.
+          Positioned(
+            top: 50,
+            right: 20,
+            child: Row(
+              children: [
+                // Theme Toggle
+                IconButton(
+                  onPressed: () {
+                    MainApp.setThemeMode(
+                      context,
+                      isDark ? ThemeMode.light : ThemeMode.dark,
+                    );
+                  },
+                  icon: Icon(
+                    isDark ? Icons.light_mode : Icons.dark_mode,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                  ),
+                  style: IconButton.styleFrom(
+                    backgroundColor: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // Language Selector
+                Container(
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      _buildLangButton('PL', const Locale('pl')),
+                      _buildLangButton('EN', const Locale('en')),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ],
