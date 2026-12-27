@@ -54,6 +54,29 @@ void main() {
     expect(find.text('Ekran główny'), findsOneWidget);
   });
 
+  testWidgets('motyw i język działają przed zalogowaniem', (tester) async {
+    await openApp(tester, loggedIn: false);
+
+    Future<void> check() async {
+      await tester.tap(find.byIcon(Icons.light_mode));
+      await settle(tester);
+      expect(find.byIcon(Icons.dark_mode), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.dark_mode));
+      await settle(tester);
+
+      await tester.tap(find.text('EN'));
+      await settle(tester);
+      expect(find.textContaining('Zaloguj'), findsNothing);
+      await tester.tap(find.text('PL'));
+      await settle(tester);
+    }
+
+    await check();
+    Navigator.pushNamed(tester.element(find.byType(Scaffold).first), AppRoutes.register);
+    await settle(tester);
+    await check();
+  });
+
   testWidgets('nowy post pojawia się na górze i dostaje polubienie', (tester) async {
     await openApp(tester);
     await tester.tap(find.byType(FloatingActionButton));
