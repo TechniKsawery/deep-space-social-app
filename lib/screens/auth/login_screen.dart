@@ -84,134 +84,143 @@ class _LoginScreenState extends State<LoginScreen> {
           
           // Form Content
           SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  children: [
-                    _buildLogo(),
-                    const SizedBox(height: 48),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(30),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                        child: Container(
-                          padding: const EdgeInsets.all(32),
-                          decoration: BoxDecoration(
-                            color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
+            child: Column(
+              children: [
+                // Osobny pasek, żeby przełączniki nie nachodziły na logo.
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Theme Toggle
+                        IconButton(
+                          onPressed: () {
+                            MainApp.setThemeMode(
+                              context,
+                              isDark ? ThemeMode.light : ThemeMode.dark,
+                            );
+                          },
+                          icon: Icon(
+                            isDark ? Icons.light_mode : Icons.dark_mode,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
-                          child: Form(
-                            key: _formKey,
-                            child: Column(
-                              children: [
-                                Text(
-                                  l10n.login,
-                                  style: TextStyle(
-                                    fontSize: 32,
-                                    fontWeight: FontWeight.w900,
-                                    color: theme.colorScheme.onSurface,
-                                  ),
-                                ),
-                                const SizedBox(height: 32),
-                                TextFormField(
-                                  controller: _emailController,
-                                  style: TextStyle(color: theme.colorScheme.onSurface),
-                                  decoration: InputDecoration(
-                                    labelText: l10n.email,
-                                    prefixIcon: const Icon(Icons.email_outlined),
-                                  ),
-                                  validator: (v) => v!.isEmpty ? l10n.emailRequired : null,
-                                ),
-                                const SizedBox(height: 16),
-                                TextFormField(
-                                  controller: _passwordController,
-                                  obscureText: _obscurePassword,
-                                  style: TextStyle(color: theme.colorScheme.onSurface),
-                                  decoration: InputDecoration(
-                                    labelText: l10n.password,
-                                    prefixIcon: const Icon(Icons.lock_outline),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(
-                                        _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                                        color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                                      ),
-                                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                                    ),
-                                  ),
-                                  validator: (v) => v!.isEmpty ? l10n.passwordRequired : null,
-                                ),
-                                const SizedBox(height: 32),
-                                _isLoading
-                                    ? const CircularProgressIndicator()
-                                    : FilledButton(
-                                        onPressed: _login,
-                                        child: Text(l10n.login),
-                                      ),
-                              ],
-                            ),
+                          style: IconButton.styleFrom(
+                            backgroundColor: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
                           ),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        // Language Selector
+                        Container(
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            children: [
+                              _buildLangButton('PL', const Locale('pl')),
+                              _buildLangButton('EN', const Locale('en')),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 24),
-                    if (AppConfig.isDemo)
-                      OutlinedButton.icon(
-                        onPressed: () {
-                          _emailController.text = DemoService.email;
-                          _passwordController.text = DemoService.password;
-                          _login();
-                        },
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: Text(l10n.demoLogin),
-                      ),
-                    TextButton(
-                      onPressed: () => Navigator.pushNamed(context, '/register'),
-                      child: Text(
-                        l10n.noAccountRegister,
-                        style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // Na końcu Stacka, bo inaczej przewijany formularz przechwytuje dotknięcia.
-          Positioned(
-            top: 50,
-            right: 20,
-            child: Row(
-              children: [
-                // Theme Toggle
-                IconButton(
-                  onPressed: () {
-                    MainApp.setThemeMode(
-                      context,
-                      isDark ? ThemeMode.light : ThemeMode.dark,
-                    );
-                  },
-                  icon: Icon(
-                    isDark ? Icons.light_mode : Icons.dark_mode,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                  ),
-                  style: IconButton.styleFrom(
-                    backgroundColor: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
                   ),
                 ),
-                const SizedBox(width: 8),
-                // Language Selector
-                Container(
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    children: [
-                      _buildLangButton('PL', const Locale('pl')),
-                      _buildLangButton('EN', const Locale('en')),
-                    ],
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        children: [
+                          _buildLogo(),
+                          const SizedBox(height: 48),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(30),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                              child: Container(
+                                padding: const EdgeInsets.all(32),
+                                decoration: BoxDecoration(
+                                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
+                                  borderRadius: BorderRadius.circular(30),
+                                  border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
+                                ),
+                                child: Form(
+                                  key: _formKey,
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        l10n.login,
+                                        style: TextStyle(
+                                          fontSize: 32,
+                                          fontWeight: FontWeight.w900,
+                                          color: theme.colorScheme.onSurface,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 32),
+                                      TextFormField(
+                                        controller: _emailController,
+                                        style: TextStyle(color: theme.colorScheme.onSurface),
+                                        decoration: InputDecoration(
+                                          labelText: l10n.email,
+                                          prefixIcon: const Icon(Icons.email_outlined),
+                                        ),
+                                        validator: (v) => v!.isEmpty ? l10n.emailRequired : null,
+                                      ),
+                                      const SizedBox(height: 16),
+                                      TextFormField(
+                                        controller: _passwordController,
+                                        obscureText: _obscurePassword,
+                                        style: TextStyle(color: theme.colorScheme.onSurface),
+                                        decoration: InputDecoration(
+                                          labelText: l10n.password,
+                                          prefixIcon: const Icon(Icons.lock_outline),
+                                          suffixIcon: IconButton(
+                                            icon: Icon(
+                                              _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                                              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                                            ),
+                                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                                          ),
+                                        ),
+                                        validator: (v) => v!.isEmpty ? l10n.passwordRequired : null,
+                                      ),
+                                      const SizedBox(height: 32),
+                                      _isLoading
+                                          ? const CircularProgressIndicator()
+                                          : FilledButton(
+                                              onPressed: _login,
+                                              child: Text(l10n.login),
+                                            ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          if (AppConfig.isDemo)
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                _emailController.text = DemoService.email;
+                                _passwordController.text = DemoService.password;
+                                _login();
+                              },
+                              icon: const Icon(Icons.play_arrow_rounded),
+                              label: Text(l10n.demoLogin),
+                            ),
+                          TextButton(
+                            onPressed: () => Navigator.pushNamed(context, '/register'),
+                            child: Text(
+                              l10n.noAccountRegister,
+                              style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ],
