@@ -1,7 +1,10 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:nav_bars/config.dart';
+import 'package:nav_bars/demo/demo_service.dart';
 import 'package:nav_bars/l10n/app_localizations.dart';
 import 'package:nav_bars/main.dart';
+import 'package:nav_bars/services/error_message.dart';
 import 'package:nav_bars/services/supabase_service.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -19,6 +22,13 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _obscurePassword = true;
 
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
   Future<void> _login() async {
     final l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) return;
@@ -32,7 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${l10n.error}: ${e.toString()}')),
+          SnackBar(content: Text(errorMessage(e, l10n))),
         );
       }
     } finally {
@@ -186,6 +196,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 24),
+                    if (AppConfig.isDemo)
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          _emailController.text = DemoService.email;
+                          _passwordController.text = DemoService.password;
+                          _login();
+                        },
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: Text(l10n.demoLogin),
+                      ),
                     TextButton(
                       onPressed: () => Navigator.pushNamed(context, '/register'),
                       child: Text(
@@ -243,18 +263,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildLangButton(String label, Locale locale) {
     final isSelected = Localizations.localeOf(context) == locale;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
     return GestureDetector(
       onTap: () => MainApp.setLocale(context, locale),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white24 : Colors.transparent,
+          color: isSelected ? onSurface.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : Colors.white60,
+            color: onSurface.withValues(alpha: isSelected ? 1 : 0.6),
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nav_bars/models/post_icons.dart';
 import 'package:nav_bars/models/post_model.dart';
 import 'package:intl/intl.dart';
 import 'dart:ui';
@@ -8,11 +9,7 @@ class CustomCardWidget extends StatefulWidget {
   final PostModel post;
   final VoidCallback? onDeletePressed;
 
-  const CustomCardWidget({
-    super.key,
-    required this.post,
-    this.onDeletePressed,
-  });
+  const CustomCardWidget({super.key, required this.post, this.onDeletePressed});
 
   @override
   State<CustomCardWidget> createState() => _CustomCardWidgetState();
@@ -22,7 +19,8 @@ class _CustomCardWidgetState extends State<CustomCardWidget> {
   final _supabase = SupabaseService();
 
   String _formatDate(DateTime date) {
-    return DateFormat('HH:mm, dd MMM').format(date);
+    final locale = Localizations.localeOf(context).languageCode;
+    return DateFormat('HH:mm, dd MMM', locale).format(date);
   }
 
   @override
@@ -39,8 +37,8 @@ class _CustomCardWidgetState extends State<CustomCardWidget> {
           filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
           child: Container(
             decoration: BoxDecoration(
-              color: isDark 
-                  ? Colors.white.withValues(alpha: 0.05) 
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.05)
                   : Colors.black.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(
@@ -73,7 +71,9 @@ class _CustomCardWidgetState extends State<CustomCardWidget> {
                               widget.post.authorEmail,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: colorScheme.secondary.withValues(alpha: 0.8),
+                                color: colorScheme.secondary.withValues(
+                                  alpha: 0.8,
+                                ),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -83,12 +83,16 @@ class _CustomCardWidgetState extends State<CustomCardWidget> {
                       if (widget.onDeletePressed != null)
                         IconButton(
                           onPressed: widget.onDeletePressed,
-                          icon: Icon(Icons.delete_sweep_rounded, color: colorScheme.error.withValues(alpha: 0.7)),
+                          icon: Icon(
+                            Icons.delete_sweep_rounded,
+                            color: colorScheme.error.withValues(alpha: 0.7),
+                          ),
                         ),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  if (widget.post.imageUrl != null) _buildImage(widget.post.imageUrl!, colorScheme),
+                  if (widget.post.imageUrl != null)
+                    _buildImage(widget.post.imageUrl!, colorScheme),
                   Text(
                     widget.post.subtitle,
                     style: TextStyle(
@@ -127,11 +131,7 @@ class _CustomCardWidgetState extends State<CustomCardWidget> {
           ),
         ],
       ),
-      child: Icon(
-        IconData(post.iconCode, fontFamily: post.fontFamily),
-        color: Colors.white,
-        size: 24,
-      ),
+      child: Icon(postIconFor(post.iconCode), color: Colors.white, size: 24),
     );
   }
 
@@ -145,6 +145,7 @@ class _CustomCardWidgetState extends State<CustomCardWidget> {
           width: double.infinity,
           height: 250,
           fit: BoxFit.cover,
+          errorBuilder: (context, error, stack) => const SizedBox.shrink(),
           loadingBuilder: (context, child, progress) {
             if (progress == null) return child;
             return Container(
@@ -159,75 +160,100 @@ class _CustomCardWidgetState extends State<CustomCardWidget> {
   }
 
   Widget _buildFooter(PostModel post, ColorScheme colorScheme) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.schedule_rounded, size: 14, color: colorScheme.secondary),
-            const SizedBox(width: 6),
-            Text(
-              _formatDate(post.createdAt),
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
+    // Wrap, bo przy dużym tekście stopka nie mieści się w jednym wierszu.
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.schedule_rounded,
+                size: 14,
                 color: colorScheme.secondary,
               ),
-            ),
-          ],
-        ),
-        Row(
-          children: [
-            // LIKES
-            StreamBuilder<bool>(
-              stream: _supabase.isPostLiked(post.id),
-              builder: (context, snapshotLiked) {
-                final isLiked = snapshotLiked.data ?? false;
-                return Row(
-                  children: [
-                    IconButton(
-                      onPressed: () async {
-                        await _supabase.toggleLike(post.id);
-                        setState(() {}); // Wymuś odświeżenie po zmianie
-                      },
-                      icon: Icon(
-                        isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                        color: isLiked ? Colors.red : colorScheme.onSurface.withValues(alpha: 0.5),
-                        size: 20,
+              const SizedBox(width: 6),
+              Text(
+                _formatDate(post.createdAt),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: colorScheme.secondary,
+                ),
+              ),
+            ],
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // LIKES
+              StreamBuilder<bool>(
+                stream: _supabase.isPostLiked(post.id),
+                builder: (context, snapshotLiked) {
+                  final isLiked = snapshotLiked.data ?? false;
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        onPressed: () async {
+                          await _supabase.toggleLike(post.id);
+                          setState(() {}); // Wymuś odświeżenie po zmianie
+                        },
+                        icon: Icon(
+                          isLiked
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          color: isLiked
+                              ? Colors.red
+                              : colorScheme.onSurface.withValues(alpha: 0.5),
+                          size: 20,
+                        ),
                       ),
-                    ),
-                    StreamBuilder<int>(
-                      stream: _supabase.getLikesCount(post.id),
-                      builder: (context, snapshotCount) {
-                        return Text(
-                          '${snapshotCount.data ?? 0}',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.onSurface.withValues(alpha: 0.7),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(width: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: colorScheme.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
+                      StreamBuilder<int>(
+                        stream: _supabase.getLikesCount(post.id),
+                        builder: (context, snapshotCount) {
+                          return Text(
+                            '${snapshotCount.data ?? 0}',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: colorScheme.onSurface.withValues(
+                                alpha: 0.7,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  );
+                },
               ),
-              child: const Text(
-                'TRENDING',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1),
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Text(
+                  'TRENDING',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
-      ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,13 @@
 # 🚀 Deep Space Social App
 
+[![CI](https://github.com/TechniKsawery/deep-space-social-app/actions/workflows/ci.yml/badge.svg)](https://github.com/TechniKsawery/deep-space-social-app/actions/workflows/ci.yml)
+
+> ▶️ **[Otwórz demo w przeglądarce](https://techniksawery.github.io/deep-space-social-app/)**
+>
+> Kliknij „Wejdź na konto demo”. To ta sama aplikacja, tylko z przykładowymi danymi zamiast Supabase; zmiany zostają w Twojej przeglądarce.
+
+![Lista postów w wersji demo](demo/ekran.png)
+
 Nowoczesna aplikacja mobilna stworzona we **Flutterze**, charakteryzująca się futurystycznym interfejsem w stylu **Deep Space & Glassmorphism**. Aplikacja wykorzystuje **Supabase** jako kompleksowy backend (Baza Danych, Autoryzacja, Storage).
 
 ## ✨ Główne funkcje
@@ -9,9 +17,11 @@ Nowoczesna aplikacja mobilna stworzona we **Flutterze**, charakteryzująca się 
 * **Zarządzanie Postami (CRUD)**: 
   * Dodawanie nowych postów z tytułem, opisem, niestandardową ikoną i kolorem.
   * Możliwość dołączania zdjęć (Supabase Storage).
-  * Przesuń, aby usunąć (Swipe-to-delete).
+  * Przesuń, aby usunąć (Swipe-to-delete), z potwierdzeniem i tylko dla własnych postów.
+  * Polubienia z licznikiem odświeżanym na żywo.
 * **Real-time Feed**: Automatyczne odświeżanie listy postów dzięki strumieniom danych z Supabase (Realtime).
-* **Wielojęzyczność**: Wsparcie dla internacjonalizacji (Intl / .arb files).
+* **Profil i ustawienia**: Nick, awatar, zmiana hasła, jasny i ciemny motyw.
+* **Wielojęzyczność**: Polski i angielski (Intl / .arb files).
 
 ## 🛠 Technologie
 
@@ -65,10 +75,36 @@ flutter run
 
 ---
 
+## 🧪 Testy
+
+```bash
+flutter test --dart-define=DEMO=true
+```
+
+Testy klikają prawdziwe ekrany: logowanie, dodawanie, usuwanie i polubienia postów, ustawienia oraz zmianę języka. CI uruchamia je przy każdym pull requeście, a do tego buduje wersję webową i Android.
+
+Demo można uruchomić też lokalnie:
+
+```bash
+flutter run -d chrome --dart-define=DEMO=true
+```
+
 ## ⚙️ Konfiguracja Supabase (Dla developerów)
 
 Aplikacja jest domyślnie podpięta pod bazę Supabase. Jeśli chcesz podpiąć własną instancję:
-1. Zmień `supabaseUrl` i `supabaseAnonKey` w pliku `lib/main.dart`.
-2. Utwórz w Supabase tabelę `posts` (id, title, subtitle, iconCode, fontFamily, colorValue, authorId, authorEmail, imageUrl, createdAt).
-3. Skonfiguruj **Supabase Storage** – utwórz publiczny bucket o nazwie `posts`.
-4. (Opcjonalnie) Ustaw polityki RLS (Row Level Security), aby zabezpieczyć dane.
+
+1. W panelu Supabase otwórz **SQL Editor** i uruchom [`supabase/schema.sql`](supabase/schema.sql). Skrypt tworzy tabele `posts` i `likes`, polityki RLS (każdy zmienia tylko swoje dane), Realtime oraz bucket `posts` na zdjęcia.
+2. Uruchom aplikację z adresem i kluczem publicznym (anon) swojego projektu:
+   ```bash
+   flutter run --dart-define=SUPABASE_URL=https://twoj-projekt.supabase.co --dart-define=SUPABASE_ANON_KEY=twoj-klucz-anon
+   ```
+
+## 🧩 Struktura `lib/`
+
+| Folder | Zawartość |
+| --- | --- |
+| `screens/` | ekrany: logowanie, rejestracja, lista postów, profil, ustawienia |
+| `widgets/` | karta posta, okna dialogowe, tło |
+| `services/` | `SupabaseService`: konto, posty, zdjęcia, polubienia |
+| `demo/` | zamiennik Supabase i ramka dla wersji demo |
+| `l10n/` | tłumaczenia PL i EN |

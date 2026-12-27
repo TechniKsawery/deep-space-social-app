@@ -1,20 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:nav_bars/l10n/app_localizations.dart';
 import 'package:nav_bars/main.dart';
 import 'package:nav_bars/services/supabase_service.dart';
+import 'package:nav_bars/widgets/change_password_dialog.dart';
 
 class SettingsScreen extends StatelessWidget {
   SettingsScreen({super.key});
 
-  final _url = Uri.parse('https://flutter.dev');
   final _supabase = SupabaseService();
-
-  Future<void> _launchUrl(Uri url) async {
-    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-      throw Exception('Could not launch $url');
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,15 +23,16 @@ class SettingsScreen extends StatelessWidget {
               leading: const Icon(Icons.security),
               title: Text(l10n.passwordAndSecurity),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                _launchUrl(_url);
-              },
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (context) => const ChangePasswordDialog(),
+              ),
             ),
             ListTile(
               leading: const Icon(Icons.notifications_none),
               title: Text(l10n.notifications),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {},
+              subtitle: Text(l10n.comingSoon),
+              enabled: false,
             ),
           ],
         ),
@@ -94,7 +88,7 @@ class SettingsScreen extends StatelessWidget {
         ),
         _buildSection(
           context,
-          'Ustawienia konta',
+          l10n.accountSettings,
           [
             _buildSettingTile(
               context,

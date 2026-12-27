@@ -2,7 +2,7 @@
   "email": "Email",
   "password": "Password",
   "login": "Login",
-  "homeScreen": "HomeScreen",
+  "homeScreen": "Home",
   "editProfile": "Edit profile",
   "account": "Account",
   "passwordAndSecurity": "Password & Security",
@@ -38,5 +38,17 @@
   "requiredField": "Required",
   "imageOptional": "Image (optional)",
   "clickToAddImage": "Click to add image",
-  "user": "User"
+  "user": "User",
+  "nicknameHint": "Your nickname",
+  "comingSoon": "Coming soon",
+  "accountSettings": "Account settings",
+  "newPassword": "New password",
+  "passwordChanged": "Password changed",
+  "invalidCredentials": "Wrong email or password",
+  "confirmEmail": "Account created! Confirm your email address, then log in.",
+  "demoLogin": "Open the demo account",
+  "demoInfo": "Demo version: sample data, stored only in your browser.",
+  "demoReset": "Reset data",
+  "demoSource": "Code on GitHub",
+  "demoHide": "Hide"
 }

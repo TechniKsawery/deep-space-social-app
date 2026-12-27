@@ -1,21 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:nav_bars/config.dart';
+import 'package:nav_bars/demo/demo_frame.dart';
+import 'package:nav_bars/demo/demo_service.dart';
 //language and theme
 import 'package:nav_bars/l10n/app_localizations.dart';
 import 'package:nav_bars/style/app_theme.dart';
 //screens
 import 'package:nav_bars/screens/routes.dart';
+import 'package:nav_bars/services/supabase_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  await Supabase.initialize(
-    url: 'https://phsmcvloulyiwusuffde.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBoc21jdmxvdWx5aXd1c3VmZmRlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NDI3NDksImV4cCI6MjA5MjUxODc0OX0.MU4DZLswk0FVgLzyzTauKK3zFDcIYJXfNXyfieIVLnM',
-  );
+  if (AppConfig.isDemo) {
+    await DemoService.instance.load();
+  } else {
+    await Supabase.initialize(
+      url: AppConfig.supabaseUrl,
+      anonKey: AppConfig.supabaseAnonKey,
+    );
+  }
 
-  final session = Supabase.instance.client.auth.currentSession;
-  final String initialRoute = session != null ? AppRoutes.home : AppRoutes.login;
+  final loggedIn = SupabaseService().currentUser != null;
+  final String initialRoute = loggedIn ? AppRoutes.home : AppRoutes.login;
 
   runApp(MainApp(initialRoute: initialRoute));
 }
@@ -40,7 +48,8 @@ class MainApp extends StatefulWidget {
 
 class _MainAppState extends State<MainApp> {
   Locale? _locale;
-  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = AppConfig.isDemo ? ThemeMode.dark : ThemeMode.system;
+  final _navigatorKey = GlobalKey<NavigatorState>();
 
   void setLocale(Locale locale) {
     setState(() {
@@ -54,10 +63,19 @@ class _MainAppState extends State<MainApp> {
     });
   }
 
+  Widget _buildDemoFrame(BuildContext context, Widget? child) => DemoFrame(
+        onReset: () => _navigatorKey.currentState
+            ?.pushNamedAndRemoveUntil(AppRoutes.login, (route) => false),
+        child: child!,
+      );
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Deep Space',
       debugShowCheckedModeBanner: false,
+      navigatorKey: _navigatorKey,
+      builder: AppConfig.isDemo ? _buildDemoFrame : null,
       locale: _locale,
       themeMode: _themeMode,
       theme: AppTheme.lightTheme,

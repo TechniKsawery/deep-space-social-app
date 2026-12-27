@@ -38,5 +38,17 @@
   "requiredField": "Wymagane",
   "imageOptional": "Zdjęcie (opcjonalnie)",
   "clickToAddImage": "Kliknij, aby dodać zdjęcie",
-  "user": "Użytkownik"
+  "user": "Użytkownik",
+  "nicknameHint": "Twój nick",
+  "comingSoon": "Wkrótce",
+  "accountSettings": "Ustawienia konta",
+  "newPassword": "Nowe hasło",
+  "passwordChanged": "Hasło zmienione",
+  "invalidCredentials": "Nieprawidłowy email lub hasło",
+  "confirmEmail": "Konto utworzone! Potwierdź adres email, a potem się zaloguj.",
+  "demoLogin": "Wejdź na konto demo",
+  "demoInfo": "Wersja demo: dane przykładowe, zapisywane tylko w Twojej przeglądarce.",
+  "demoReset": "Przywróć dane",
+  "demoSource": "Kod na GitHubie",
+  "demoHide": "Ukryj"
 }

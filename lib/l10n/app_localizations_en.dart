@@ -18,7 +18,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get login => 'Login';
 
   @override
-  String get homeScreen => 'HomeScreen';
+  String get homeScreen => 'Home';
 
   @override
   String get editProfile => 'Edit profile';
@@ -127,4 +127,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get user => 'User';
+
+  @override
+  String get nicknameHint => 'Your nickname';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get accountSettings => 'Account settings';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get passwordChanged => 'Password changed';
+
+  @override
+  String get invalidCredentials => 'Wrong email or password';
+
+  @override
+  String get confirmEmail => 'Account created! Confirm your email address, then log in.';
+
+  @override
+  String get demoLogin => 'Open the demo account';
+
+  @override
+  String get demoInfo => 'Demo version: sample data, stored only in your browser.';
+
+  @override
+  String get demoReset => 'Reset data';
+
+  @override
+  String get demoSource => 'Code on GitHub';
+
+  @override
+  String get demoHide => 'Hide';
 }
