@@ -1,110 +1,68 @@
-# 🚀 Deep Space Social App
+# Deep Space Social App
+
+🇬🇧 English · 🇵🇱 [Polski](README.pl.md) · 🇩🇪 [Deutsch](README.de.md)
 
 [![CI](https://github.com/TechniKsawery/deep-space-social-app/actions/workflows/ci.yml/badge.svg)](https://github.com/TechniKsawery/deep-space-social-app/actions/workflows/ci.yml)
 
-> ▶️ **[Otwórz demo w przeglądarce](https://techniksawery.github.io/deep-space-social-app/)**
+> ▶️ **[Open the live demo](https://techniksawery.github.io/deep-space-social-app/)**
 >
-> Kliknij „Wejdź na konto demo”. To ta sama aplikacja, tylko z przykładowymi danymi zamiast Supabase; zmiany zostają w Twojej przeglądarce.
+> Click the demo account button. It is the same app, with sample data instead of Supabase; changes stay in your browser.
 
-![Lista postów w wersji demo](demo/ekran.png)
+![Post list in the demo](demo/ekran.png)
 
-Nowoczesna aplikacja mobilna stworzona we **Flutterze**, charakteryzująca się futurystycznym interfejsem w stylu **Deep Space & Glassmorphism**. Aplikacja wykorzystuje **Supabase** jako kompleksowy backend (Baza Danych, Autoryzacja, Storage).
+A social app written in Flutter, with a space-themed, frosted-glass interface. Supabase provides the database, sign-in, photo storage and live updates.
 
-## ✨ Główne funkcje
+## Features
 
-* **Futurystyczny UI/UX**: Ciemny motyw (Dark Mode), efekt mrożonego szkła (Glassmorphism), neonowe akcenty i płynne animacje.
-* **Autoryzacja Użytkowników**: Rejestracja i logowanie oparte na Supabase Auth.
-* **Zarządzanie Postami (CRUD)**: 
-  * Dodawanie nowych postów z tytułem, opisem, niestandardową ikoną i kolorem.
-  * Możliwość dołączania zdjęć (Supabase Storage).
-  * Przesuń, aby usunąć (Swipe-to-delete), z potwierdzeniem i tylko dla własnych postów.
-  * Polubienia z licznikiem odświeżanym na żywo.
-* **Real-time Feed**: Automatyczne odświeżanie listy postów dzięki strumieniom danych z Supabase (Realtime).
-* **Profil i ustawienia**: Nick, awatar, zmiana hasła, jasny i ciemny motyw.
-* **Wielojęzyczność**: Polski i angielski (Intl / .arb files).
+- **Accounts:** sign-up and login, nickname, avatar, password change
+- **Posts** with a title, description, icon, colour and an optional photo
+- **Deleting by swipe**, with confirmation and only for your own posts
+- **Likes** with a counter that updates live
+- **Live feed:** new posts appear without refreshing
+- **Two languages** (Polish and English), a light and a dark theme
 
-## 🛠 Technologie
+## Stack
 
-* **Frontend**: [Flutter](https://flutter.dev/) & Dart
-* **Backend**: [Supabase](https://supabase.com/) (PostgreSQL, Auth, Storage)
-* **Design System**: Niestandardowy motyw `AppTheme` (Deep Indigo, Fuchsia, Glassmorphism)
+Flutter and Dart, Supabase (PostgreSQL, Auth, Storage, Realtime), GitHub Actions.
 
----
+## Running
 
-## 🚀 Uruchamianie projektu
+You need the [Flutter SDK](https://docs.flutter.dev/get-started/install).
 
-Aby uruchomić aplikację na swoim komputerze, upewnij się, że masz zainstalowane [Flutter SDK](https://docs.flutter.dev/get-started/install) oraz odpowiednie środowisko (Android Studio / VS Code).
-
-### 1. Pobieranie zależności
-W terminalu, będąc w głównym folderze projektu (tam gdzie znajduje się plik `pubspec.yaml`), uruchom:
 ```bash
 flutter pub get
+flutter run              # connected phone or emulator
+flutter run -d chrome    # browser
 ```
 
-### 2. Metody uruchamiania (wybierz jedną)
+To use your own Supabase project:
 
-Aplikacja wspiera wiele platform. Poniżej znajdują się komendy do jej uruchomienia:
+1. Run [`supabase/schema.sql`](supabase/schema.sql) in the SQL editor. It creates the `posts` and `likes` tables, RLS policies (everyone changes only their own data), Realtime and the photo bucket.
+2. Pass your project's address and public key:
 
-#### Opcja A: Android Emulator (Zalecane)
-Najpierw upewnij się, że emulator jest włączony (np. Pixel 9 w Android Studio). Następnie wpisz:
 ```bash
-flutter run
-```
-*Jeśli masz uruchomionych kilka urządzeń i chcesz wymusić konkretny emulator, użyj:*
-```bash
-flutter run -d emulator-5554
+flutter run --dart-define=SUPABASE_URL=https://your-project.supabase.co --dart-define=SUPABASE_ANON_KEY=your-anon-key
 ```
 
-#### Opcja B: Google Chrome (Web)
-Idealne do szybkiego testowania interfejsu (UI) bez włączania ciężkiego emulatora:
-```bash
-flutter run -d chrome
-```
-
-#### Opcja C: Aplikacja Windows (Desktop)
-Szybka i natywna aplikacja okienkowa na Windowsa:
-```bash
-flutter run -d windows
-```
-
-#### Opcja D: Fizyczne urządzenie (Smartfon)
-Podłącz swój telefon kablem USB (upewnij się, że masz włączone opcje programistyczne i debugowanie USB), a następnie:
-```bash
-flutter run
-```
-
----
-
-## 🧪 Testy
+## Tests and demo
 
 ```bash
 flutter test --dart-define=DEMO=true
-```
-
-Testy klikają prawdziwe ekrany: logowanie, dodawanie, usuwanie i polubienia postów, ustawienia oraz zmianę języka. CI uruchamia je przy każdym pull requeście, a do tego buduje wersję webową i Android.
-
-Demo można uruchomić też lokalnie:
-
-```bash
 flutter run -d chrome --dart-define=DEMO=true
 ```
 
-## ⚙️ Konfiguracja Supabase (Dla developerów)
+The tests click through the real screens: login, adding, deleting and liking posts, settings and changing the language. CI runs them on every pull request and builds the web and Android versions.
 
-Aplikacja jest domyślnie podpięta pod bazę Supabase. Jeśli chcesz podpiąć własną instancję:
+## Structure of `lib/`
 
-1. W panelu Supabase otwórz **SQL Editor** i uruchom [`supabase/schema.sql`](supabase/schema.sql). Skrypt tworzy tabele `posts` i `likes`, polityki RLS (każdy zmienia tylko swoje dane), Realtime oraz bucket `posts` na zdjęcia.
-2. Uruchom aplikację z adresem i kluczem publicznym (anon) swojego projektu:
-   ```bash
-   flutter run --dart-define=SUPABASE_URL=https://twoj-projekt.supabase.co --dart-define=SUPABASE_ANON_KEY=twoj-klucz-anon
-   ```
+| Folder | Contents |
+|---|---|
+| `screens/` | login, sign-up, post list, profile, settings |
+| `widgets/` | post card, dialogs, background |
+| `services/` | `SupabaseService`: account, posts, photos, likes |
+| `demo/` | stand-in for Supabase and the demo frame |
+| `l10n/` | Polish and English translations |
 
-## 🧩 Struktura `lib/`
+## Author
 
-| Folder | Zawartość |
-| --- | --- |
-| `screens/` | ekrany: logowanie, rejestracja, lista postów, profil, ustawienia |
-| `widgets/` | karta posta, okna dialogowe, tło |
-| `services/` | `SupabaseService`: konto, posty, zdjęcia, polubienia |
-| `demo/` | zamiennik Supabase i ramka dla wersji demo |
-| `l10n/` | tłumaczenia PL i EN |
+Ksawery Bloch, [@TechniKsawery](https://github.com/TechniKsawery)
